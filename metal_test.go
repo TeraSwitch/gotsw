@@ -67,7 +67,7 @@ func TestSendPowerCommand_ReturnsTheAPIMessageOnFailure(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
-		_, _ = w.Write([]byte(`{"success":false,"message":"Invalid power command. Valid options are: PowerOff, PowerOn, Reset."}`))
+		_, _ = w.Write([]byte(`{"success":false,"message":"Invalid power command request."}`))
 	}))
 	defer srv.Close()
 
@@ -75,7 +75,7 @@ func TestSendPowerCommand_ReturnsTheAPIMessageOnFailure(t *testing.T) {
 	client.URL, _ = url.Parse(srv.URL + "/v2/")
 
 	_, err := client.SendPowerCommand(context.Background(), 101, PowerCommand("Bogus"))
-	if err == nil || err.Error() != "Invalid power command. Valid options are: PowerOff, PowerOn, Reset." {
+	if err == nil || err.Error() != "Invalid power command request." {
 		t.Fatalf("err = %v, want the API message", err)
 	}
 }
