@@ -436,12 +436,18 @@ type PowerCommand string
 const (
 	PowerCommandPowerOff PowerCommand = "PowerOff"
 	PowerCommandPowerOn  PowerCommand = "PowerOn"
+	PowerCommandReset    PowerCommand = "Reset"
 )
+
+// PowerCommandRequest is the JSON body of a power command
+type PowerCommandRequest struct {
+	Command PowerCommand `json:"command"`
+}
 
 // SendPowerCommand sends a power command to a metal service
 func (c *Client) SendPowerCommand(ctx context.Context, id int64, command PowerCommand) (*MetalResponse, error) {
 	resp := &MetalResponse{}
-	httpResp, err := c.Request(ctx, http.MethodPost, fmt.Sprintf("Metal/%d/PowerCommand", id), nil, WithQueryParam("command", fmt.Sprint(command)))
+	httpResp, err := c.Request(ctx, http.MethodPost, fmt.Sprintf("Metal/%d/PowerCommand", id), &PowerCommandRequest{Command: command})
 	if err != nil {
 		return nil, err
 	}
